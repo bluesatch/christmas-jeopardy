@@ -146,8 +146,11 @@ let dailyDoubles = new Set();
 let usedTiles = new Set();
 let activeCategories = []; // 8 categories with 5 selected clues each
 let finalClue = null;
+let timerInterval = null;
+let timerSeconds = 0;
 
 const VALUES = [200, 400, 600, 800, 1000];
+const TIMER_DURATION = 20;
 
 // ══════════════════════════════════════════════
 // GAME SETUP
@@ -259,6 +262,51 @@ function highlightTeamCard(index, correct) {
 }
 
 // ══════════════════════════════════════════════
+// TIMER
+// ══════════════════════════════════════════════
+
+function startTimer() {
+  stopTimer();
+  timerSeconds = TIMER_DURATION;
+  const bar = document.getElementById('timer-bar');
+  const num = document.getElementById('timer-number');
+  const container = document.getElementById('timer-container');
+  container.style.display = 'block';
+  bar.style.width = '100%';
+  bar.className = 'timer-bar-fill';
+  num.className = 'timer-number';
+  num.textContent = timerSeconds;
+
+  timerInterval = setInterval(() => {
+    timerSeconds--;
+    const pct = (timerSeconds / TIMER_DURATION) * 100;
+    bar.style.width = pct + '%';
+
+    if (timerSeconds <= 5) {
+      bar.className = 'timer-bar-fill danger';
+      num.className = 'timer-number danger';
+    } else if (timerSeconds <= 10) {
+      bar.className = 'timer-bar-fill warning';
+    }
+
+    if (timerSeconds <= 0) {
+      stopTimer();
+      num.className = 'timer-expired';
+      num.textContent = "TIME'S UP!";
+      return;
+    }
+    num.textContent = timerSeconds;
+  }, 1000);
+}
+
+function stopTimer() {
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+}
+
+// ══════════════════════════════════════════════
 // BOARD
 // ══════════════════════════════════════════════
 
@@ -326,9 +374,11 @@ function showClue() {
   document.getElementById('btn-reveal').style.display = 'inline-block';
   document.getElementById('scoring-section').style.display = 'none';
   document.getElementById('clue-overlay').classList.add('show');
+  startTimer();
 }
 
 function revealAnswer() {
+  stopTimer();
   document.getElementById('answer-text').style.display = 'block';
   document.getElementById('btn-reveal').style.display = 'none';
   const container = document.getElementById('scoring-buttons');
@@ -364,8 +414,10 @@ function penalizeTeam(teamIndex) {
 }
 
 function closeClue() {
+  stopTimer();
   document.getElementById('clue-overlay').classList.remove('show');
   document.getElementById('scoring-section').style.display = 'none';
+  document.getElementById('timer-container').style.display = 'none';
   currentClue = null;
 }
 

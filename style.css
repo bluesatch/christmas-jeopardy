@@ -154,6 +154,32 @@ body {
 .btn-reveal { background: #ffd700; color: #0a0e2a; }
 .btn-back { background: rgba(255,255,255,0.15); color: #fff; }
 
+/* ── Timer ── */
+.timer-container {
+  margin-top: 24px; margin-bottom: 4px;
+}
+.timer-bar-track {
+  width: 100%; max-width: 400px; height: 10px; margin: 0 auto;
+  background: rgba(255,255,255,0.1); border-radius: 6px; overflow: hidden;
+}
+.timer-bar-fill {
+  height: 100%; width: 100%; border-radius: 6px;
+  background: linear-gradient(90deg, #27ae60, #2ecc71);
+  transition: width 1s linear, background 0.3s;
+}
+.timer-bar-fill.warning { background: linear-gradient(90deg, #e67e22, #f39c12); }
+.timer-bar-fill.danger { background: linear-gradient(90deg, #c0392b, #e74c3c); }
+.timer-number {
+  font-size: 1.3rem; font-weight: 700; color: #aabbdd; margin-top: 6px;
+  transition: color 0.3s;
+}
+.timer-number.danger { color: #e74c3c; }
+.timer-expired {
+  font-size: 1.1rem; font-weight: 700; color: #e74c3c; margin-top: 6px;
+  animation: pulse 0.6s ease infinite alternate;
+}
+@keyframes pulse { from { opacity: 1; } to { opacity: 0.4; } }
+
 /* ── Scoring Section ── */
 .scoring-section {
   margin-top: 28px; display: none; animation: fadeUp 0.3s ease;
