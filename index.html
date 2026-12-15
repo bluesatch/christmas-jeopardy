@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Christmas Jeopardy!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Snowflakes -->
+<div class="snowflakes" id="snowflakes"></div>
+
+<!-- Setup Modal -->
+<div class="setup-overlay" id="setup-overlay">
+  <div class="setup-box">
+    <h2>🎄 Christmas Jeopardy! 🎄</h2>
+    <p>Enter team or player names to get started</p>
+    <label>TEAMS / PLAYERS</label>
+    <div class="team-inputs" id="team-inputs">
+      <div class="team-input-row">
+        <input type="text" placeholder="Team 1" value="Team 1" />
+        <button class="remove-team" onclick="removeTeamInput(this)">✕</button>
+      </div>
+      <div class="team-input-row">
+        <input type="text" placeholder="Team 2" value="Team 2" />
+        <button class="remove-team" onclick="removeTeamInput(this)">✕</button>
+      </div>
+      <div class="team-input-row">
+        <input type="text" placeholder="Team 3" value="Team 3" />
+        <button class="remove-team" onclick="removeTeamInput(this)">✕</button>
+      </div>
+    </div>
+    <button class="setup-add-team" onclick="addTeamInput()">+ Add Team</button>
+    <br>
+    <button class="btn-start" onclick="startGame()">LET'S PLAY!</button>
+  </div>
+</div>
+
+<!-- Header -->
+<div class="header">
+  <h1>🎄 Christmas Jeopardy! 🎄</h1>
+  <p>Click a tile to reveal the clue</p>
+</div>
+
+<!-- Scoreboard -->
+<div class="scoreboard" id="scoreboard"></div>
+
+<!-- Board -->
+<div class="board-wrapper">
+  <div class="board" id="board"></div>
+</div>
+
+<!-- Final Jeopardy Button -->
+<div class="final-jeopardy-bar" id="final-bar">
+  <button class="btn-final" onclick="startFinalJeopardy()">⭐ Final Jeopardy ⭐</button>
+</div>
+
+<!-- Clue Overlay -->
+<div class="overlay" id="clue-overlay">
+  <div class="clue-screen">
+    <div class="clue-category" id="clue-category"></div>
+    <div class="clue-value-label" id="clue-value-label"></div>
+    <div class="clue-text" id="clue-text"></div>
+    <div class="answer-text" id="answer-text"></div>
+    <div class="clue-actions" id="clue-actions">
+      <button class="btn-reveal" id="btn-reveal" onclick="revealAnswer()">Show Answer</button>
+    </div>
+    <div class="scoring-section" id="scoring-section">
+      <div class="scoring-label">Who got it right?</div>
+      <div class="scoring-buttons" id="scoring-buttons"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Daily Double Overlay -->
+<div class="overlay" id="dd-overlay">
+  <div class="dd-screen">
+    <div class="dd-star">⭐</div>
+    <div class="dd-title">DAILY DOUBLE!</div>
+    <div class="dd-subtitle">How much will you wager?</div>
+    <div class="dd-wager-row">
+      <input type="number" class="dd-wager-input" id="dd-wager" placeholder="$0" min="0" />
+      <button class="btn-wager" onclick="submitWager()">Go!</button>
+    </div>
+  </div>
+</div>
+
+<!-- Final Jeopardy Overlay -->
+<div class="overlay" id="fj-overlay">
+  <div class="fj-screen" id="fj-screen"></div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
