@@ -146,6 +146,7 @@ let dailyDoubles = new Set();
 let usedTiles = new Set();
 let activeCategories = []; // 8 categories with 5 selected clues each
 let finalClue = null;
+let activeTeam = -1; // -1 = no one selected
 let timerInterval = null;
 let timerSeconds = 0;
 
@@ -246,11 +247,17 @@ function startGame() {
 function renderScoreboard() {
   const sb = document.getElementById('scoreboard');
   sb.innerHTML = teams.map((t, i) => `
-    <div class="team" id="team-card-${i}">
-      <input class="team-name" value="${t.name}" onchange="teams[${i}].name=this.value" />
+    <div class="team ${i === activeTeam ? 'active-team' : ''}" id="team-card-${i}" onclick="setActiveTeam(${i})">
+      <input class="team-name" value="${t.name}" onchange="teams[${i}].name=this.value" onclick="event.stopPropagation()" />
       <div class="team-score ${t.score < 0 ? 'negative' : ''}">$${t.score.toLocaleString()}</div>
     </div>
   `).join('');
+}
+
+function setActiveTeam(i) {
+  activeTeam = activeTeam === i ? -1 : i; // toggle off if same team clicked
+  renderScoreboard();
+  updateTurnIndicator();
 }
 
 function highlightTeamCard(index, correct) {
@@ -374,7 +381,19 @@ function showClue() {
   document.getElementById('btn-reveal').style.display = 'inline-block';
   document.getElementById('scoring-section').style.display = 'none';
   document.getElementById('clue-overlay').classList.add('show');
+  updateTurnIndicator();
   startTimer();
+}
+
+function updateTurnIndicator() {
+  const el = document.getElementById('turn-indicator');
+  if (activeTeam >= 0 && activeTeam < teams.length) {
+    el.textContent = `${teams[activeTeam].name}'s turn`;
+    el.style.display = 'block';
+  } else {
+    el.textContent = '';
+    el.style.display = 'none';
+  }
 }
 
 function revealAnswer() {

@@ -44,13 +44,27 @@ body {
   border-radius: 10px; padding: 6px 14px; text-align: center; min-width: 130px;
   transition: all 0.3s;
 }
+.team { cursor: pointer; }
+.team:hover { border-color: rgba(255,215,0,0.3); }
+.team.active-team {
+  border-color: #ffd700;
+  box-shadow: 0 0 12px rgba(255,215,0,0.3);
+}
 .team-name {
-  font-size: 0.8rem; color: #aabbdd; cursor: pointer; border: none;
+  font-size: 0.8rem; color: #aabbdd; cursor: text; border: none;
   background: none; text-align: center; width: 100%; font-family: 'Oswald', sans-serif;
   outline: none; letter-spacing: 1px;
 }
 .team-name:focus { color: #fff; }
 .team-score { font-size: 1.5rem; font-weight: 700; color: #ffd700; margin: 1px 0; }
+
+/* ── Turn Indicator ── */
+.turn-indicator {
+  display: none; font-size: 1.1rem; font-weight: 700; color: #0a0e2a;
+  background: #ffd700; padding: 4px 18px; border-radius: 20px;
+  margin: 0 auto 12px; letter-spacing: 1px;
+  width: fit-content;
+}
 .team-score.negative { color: #ff6b6b; }
 
 /* ── Board ── */
