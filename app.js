@@ -300,6 +300,8 @@ function startTimer() {
       stopTimer();
       num.className = 'timer-expired';
       num.textContent = "TIME'S UP!";
+      document.getElementById('clue-overlay').classList.add('times-up');
+      playBuzzer();
       return;
     }
     num.textContent = timerSeconds;
@@ -311,6 +313,22 @@ function stopTimer() {
     clearInterval(timerInterval);
     timerInterval = null;
   }
+  document.getElementById('clue-overlay').classList.remove('times-up');
+}
+
+function playBuzzer() {
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.type = 'square';
+  osc.frequency.setValueAtTime(220, ctx.currentTime);
+  osc.frequency.setValueAtTime(180, ctx.currentTime + 0.3);
+  gain.gain.setValueAtTime(0.3, ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.7);
+  osc.start(ctx.currentTime);
+  osc.stop(ctx.currentTime + 0.7);
 }
 
 // ══════════════════════════════════════════════

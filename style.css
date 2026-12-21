@@ -194,6 +194,16 @@ body {
 }
 @keyframes pulse { from { opacity: 1; } to { opacity: 0.4; } }
 
+/* ── Times Up Screen Flash ── */
+.overlay.times-up {
+  animation: screenFlash 1.5s ease infinite;
+}
+@keyframes screenFlash {
+  0%   { background: rgba(0,0,0,0.88); }
+  50%  { background: rgba(192,57,43,0.45); }
+  100% { background: rgba(0,0,0,0.88); }
+}
+
 /* ── Scoring Section ── */
 .scoring-section {
   margin-top: 28px; display: none; animation: fadeUp 0.3s ease;
