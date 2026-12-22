@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leaderboard — Christmas Jeopardy!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Oswald', sans-serif;
+    background: #0a0e2a;
+    color: #fff;
+    min-height: 100vh;
+  }
+
+  /* ── Snowflakes ── */
+  .snowflakes { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; overflow: hidden; }
+  .snowflake {
+    position: absolute; top: -20px; color: rgba(255,255,255,0.25); font-size: 1.2rem;
+    animation: snowfall linear infinite;
+  }
+  @keyframes snowfall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(360deg); opacity: 0.3; }
+  }
+
+  .container {
+    max-width: 700px; margin: 0 auto; padding: 30px 20px;
+    position: relative; z-index: 1;
+  }
+
+  .header {
+    text-align: center; margin-bottom: 30px;
+  }
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.4rem;
+    background: linear-gradient(135deg, #ffd700, #ff6b6b, #ffd700);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text; letter-spacing: 2px;
+  }
+  .header p { color: #8899bb; font-size: 0.85rem; margin-top: 4px; }
+
+  .back-link {
+    display: inline-block; margin-bottom: 20px;
+    color: #8899bb; text-decoration: none; font-size: 0.9rem;
+    transition: color 0.2s;
+  }
+  .back-link:hover { color: #ffd700; }
+
+  /* ── Table ── */
+  .leaderboard-table {
+    width: 100%; border-collapse: separate; border-spacing: 0 6px;
+  }
+  .leaderboard-table th {
+    text-align: left; color: #8899bb; font-size: 0.75rem;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    padding: 0 16px 8px;
+  }
+  .leaderboard-table th:last-child { text-align: right; }
+  .leaderboard-table td {
+    padding: 14px 16px;
+    background: rgba(255,255,255,0.05);
+    font-size: 1rem;
+  }
+  .leaderboard-table tr td:first-child { border-radius: 10px 0 0 10px; }
+  .leaderboard-table tr td:last-child { border-radius: 0 10px 10px 0; text-align: right; }
+
+  /* Rank styling */
+  .rank { font-weight: 700; color: #8899bb; width: 40px; }
+  .rank-1 { color: #ffd700; font-size: 1.2rem; }
+  .rank-2 { color: #c0c0c0; font-size: 1.1rem; }
+  .rank-3 { color: #cd7f32; font-size: 1.05rem; }
+
+  /* Row highlights for top 3 */
+  .row-1 td { background: rgba(255,215,0,0.1); border-top: 1px solid rgba(255,215,0,0.2); border-bottom: 1px solid rgba(255,215,0,0.2); }
+  .row-1 td:first-child { border-left: 1px solid rgba(255,215,0,0.2); }
+  .row-1 td:last-child { border-right: 1px solid rgba(255,215,0,0.2); }
+  .row-2 td { background: rgba(192,192,192,0.08); }
+  .row-3 td { background: rgba(205,127,50,0.08); }
+
+  .player-name { font-weight: 600; color: #fff; }
+  .score { font-weight: 700; color: #ffd700; font-size: 1.1rem; }
+  .date { color: #8899bb; font-size: 0.85rem; }
+
+  .trophy { margin-right: 6px; }
+
+  .empty-state {
+    text-align: center; padding: 60px 20px; color: #8899bb;
+  }
+  .empty-state .icon { font-size: 3rem; margin-bottom: 12px; }
+  .empty-state p { font-size: 1.1rem; }
+
+  @media (max-width: 500px) {
+    .header h1 { font-size: 1.8rem; }
+    .leaderboard-table td { padding: 10px 12px; font-size: 0.9rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="snowflakes" id="snowflakes"></div>
+
+<div class="container">
+  <a href="/" class="back-link">← Back to Game</a>
+  <div class="header">
+    <h1>🏆 Leaderboard 🏆</h1>
+    <p>Top 10 all-time highest scores</p>
+  </div>
+
+  <div id="leaderboard-content">
+    <div class="empty-state">
+      <div class="icon">⏳</div>
+      <p>Loading...</p>
+    </div>
+  </div>
+</div>
+
+<script>
+const trophies = { 1: '🥇', 2: '🥈', 3: '🥉' };
+
+function formatDate(dateStr) {
+  const d = new Date(dateStr);
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  const yy = String(d.getFullYear()).slice(-2);
+  return `${mm}-${dd}-${yy}`;
+}
+
+async function loadLeaderboard() {
+  const container = document.getElementById('leaderboard-content');
+  try {
+    const res = await fetch('/api/leaderboard?limit=10');
+    const data = await res.json();
+
+    if (!data.length) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="icon">🎄</div>
+          <p>No games played yet. Be the first!</p>
+        </div>`;
+      return;
+    }
+
+    const rows = data.map((entry, i) => {
+      const rank = i + 1;
+      const trophy = trophies[rank] || '';
+      return `
+        <tr class="row-${rank}">
+          <td class="rank rank-${rank}">${trophy || rank}</td>
+          <td class="player-name">${entry.name}</td>
+          <td class="score">$${entry.final_score.toLocaleString()}</td>
+          <td class="date">${formatDate(entry.ended_at)}</td>
+        </tr>`;
+    }).join('');
+
+    container.innerHTML = `
+      <table class="leaderboard-table">
+        <thead><tr>
+          <th>#</th><th>Player</th><th>Score</th><th>Date</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+  } catch (err) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="icon">⚠️</div>
+        <p>Failed to load leaderboard</p>
+      </div>`;
+  }
+}
+
+// Snowflakes
+(function() {
+  const container = document.getElementById('snowflakes');
+  const flakes = ['❄', '❅', '❆', '✦'];
+  for (let i = 0; i < 30; i++) {
+    const el = document.createElement('div');
+    el.className = 'snowflake';
+    el.textContent = flakes[Math.floor(Math.random() * flakes.length)];
+    el.style.left = Math.random() * 100 + '%';
+    el.style.fontSize = (0.6 + Math.random() * 1) + 'rem';
+    el.style.animationDuration = (5 + Math.random() * 10) + 's';
+    el.style.animationDelay = Math.random() * 10 + 's';
+    el.style.opacity = 0.1 + Math.random() * 0.25;
+    container.appendChild(el);
+  }
+})();
+
+loadLeaderboard();
+</script>
+</body>
+</html>

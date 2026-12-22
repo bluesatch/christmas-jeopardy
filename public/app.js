@@ -461,10 +461,48 @@ function fjScoreTeam(index, correct) {
 
 function endGame() {
   if (gameId) {
-    apiFetch(`/games/${gameId}/end`, { method: 'PUT' })
-      .catch(err => console.error('Failed to end game:', err));
+    const finalScores = teams.map(t => ({
+      playerId: t.playerId,
+      score: t.score
+    }));
+    apiFetch(`/games/${gameId}/end`, {
+      method: 'PUT',
+      body: JSON.stringify({ finalScores })
+    }).catch(err => console.error('Failed to end game:', err));
   }
   document.getElementById('fj-overlay').classList.remove('show');
+  showWinner();
+}
+
+function showWinner() {
+  const sorted = [...teams].sort((a, b) => b.score - a.score);
+  const winner = sorted[0];
+  const isTie = sorted.length > 1 && sorted[0].score === sorted[1].score;
+
+  const screen = document.getElementById('winner-screen');
+  screen.innerHTML = `
+    <div class="winner-confetti">🎄🏆🎄</div>
+    <div class="winner-label">${isTie ? 'It\'s a Tie!' : 'Winner'}</div>
+    <div class="winner-name">${isTie ? sorted.filter(t => t.score === winner.score).map(t => t.name).join(' & ') : winner.name}</div>
+    <div class="winner-score">$${winner.score.toLocaleString()}</div>
+    <div class="winner-standings">
+      ${sorted.map((t, i) => `
+        <div class="standing">
+          ${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}.`}
+          <span>${t.name}</span> — $${t.score.toLocaleString()}
+        </div>
+      `).join('')}
+    </div>
+    <div>
+      <a href="/leaderboard.html"><button class="btn-winner">🏆 Leaderboard</button></a>
+      <button class="btn-winner-secondary" onclick="closeWinner()">Close</button>
+    </div>
+  `;
+  document.getElementById('winner-overlay').classList.add('show');
+}
+
+function closeWinner() {
+  document.getElementById('winner-overlay').classList.remove('show');
 }
 
 function closeFinalJeopardy() {

@@ -303,6 +303,59 @@ body {
 .btn-fj-correct { background: #27ae60; color: #fff; border: none; border-radius: 8px; padding: 8px 18px; font-family: 'Oswald', sans-serif; font-size: 0.95rem; font-weight: 600; cursor: pointer; }
 .btn-fj-wrong { background: #c0392b; color: #fff; border: none; border-radius: 8px; padding: 8px 18px; font-family: 'Oswald', sans-serif; font-size: 0.95rem; font-weight: 600; cursor: pointer; }
 
+/* ── Winner Screen ── */
+.winner-screen {
+  text-align: center; padding: 40px; width: 90%; max-width: 700px;
+  animation: fadeUp 0.5s ease;
+}
+.winner-confetti { font-size: 3rem; margin-bottom: 10px; }
+.winner-label {
+  font-size: 1.3rem; color: #8899bb; letter-spacing: 3px; text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.winner-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 3.5rem; font-weight: 700;
+  background: linear-gradient(135deg, #ffd700, #ff6b6b, #ffd700);
+  background-size: 200% 200%;
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  animation: shimmer 2s ease infinite;
+  margin-bottom: 8px;
+}
+@keyframes shimmer {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.winner-score {
+  font-size: 2rem; color: #ffd700; font-weight: 700; margin-bottom: 24px;
+}
+.winner-standings {
+  display: flex; flex-direction: column; gap: 6px; align-items: center; margin-bottom: 28px;
+}
+.winner-standings .standing {
+  color: #8899bb; font-size: 1rem;
+}
+.winner-standings .standing span { color: #fff; font-weight: 600; }
+.btn-winner {
+  background: #ffd700; color: #0a0e2a; border: none; border-radius: 8px;
+  padding: 10px 24px; font-family: 'Oswald', sans-serif; font-size: 1rem;
+  font-weight: 600; cursor: pointer; letter-spacing: 1px; margin: 0 6px;
+  transition: transform 0.1s;
+}
+.btn-winner:active { transform: scale(0.95); }
+.btn-winner-secondary {
+  background: rgba(255,255,255,0.12); color: #fff; border: none; border-radius: 8px;
+  padding: 10px 24px; font-family: 'Oswald', sans-serif; font-size: 1rem;
+  font-weight: 600; cursor: pointer; letter-spacing: 1px; margin: 0 6px;
+  transition: transform 0.1s;
+}
+
+@media (max-width: 768px) {
+  .winner-name { font-size: 2.4rem; }
+  .winner-score { font-size: 1.5rem; }
+}
+
 /* ── Setup Modal ── */
 .setup-overlay {
   display: flex; position: fixed; top: 0; left: 0; width: 100%; height: 100%;

@@ -16,6 +16,7 @@ app.use('/api/players', require('./api/routes/players'));
 app.use('/api/categories', require('./api/routes/categories'));
 app.use('/api/games', require('./api/routes/games'));
 app.use('/api/final-jeopardy', require('./api/routes/finalJeopardy'));
+app.use('/api/leaderboard', require('./api/routes/leaderboard'));
 
 // Error handler
 app.use((err, req, res, next) => {

@@ -115,6 +115,17 @@ exports.recordResult = async (req, res, next) => {
 exports.endGame = async (req, res, next) => {
   try {
     const { id: gameId } = req.params;
+    const { finalScores } = req.body || {};
+
+    // Apply final scores (includes Final Jeopardy wagers)
+    if (finalScores?.length) {
+      for (const { playerId, score } of finalScores) {
+        await pool.execute(
+          'UPDATE game_players SET final_score = ? WHERE game_id = ? AND player_id = ?',
+          [score, gameId, playerId]
+        );
+      }
+    }
 
     await pool.execute('UPDATE games SET ended_at = NOW() WHERE id = ?', [gameId]);
 
