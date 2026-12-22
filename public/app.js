@@ -331,6 +331,8 @@ function awardTeam(teamIndex) {
   if (!currentClue) return;
   const amount = currentClue.isDD ? currentWager : currentClue.value;
   teams[teamIndex].score += amount;
+  // Correct answer earns board control
+  activeTeam = teamIndex;
   renderScoreboard();
   highlightTeamCard(teamIndex, true);
   recordResult(teamIndex, true, amount);
